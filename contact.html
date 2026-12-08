@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact &amp; Visitor Desk — Meiktila City Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1>Visitor Questions</h1>
+        <p>Contact details for an official tourism desk have not been independently confirmed.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split-grid" style="align-items: start;">
+        <div class="card" style="padding: 1.75rem;">
+          <h2>Meiktila Location Reference</h2>
+          <p class="card-text" style="flex:0;">
+            The coordinates below identify the city label in OpenStreetMap, not a visitor office or a particular landmark.
+          </p>
+          <div class="stat-strip" style="margin-top:0.5rem;">
+            <div class="stat-box">
+              <strong>Location</strong>
+              <span>Meiktila, Mandalay Region, Myanmar</span>
+            </div>
+            <div class="stat-box">
+              <strong>City map reference</strong>
+              <span><a href="https://www.openstreetmap.org/node/26576223" target="_blank" rel="noopener noreferrer">20.8814° N, 95.8619° E · OpenStreetMap</a></span>
+            </div>
+            <div class="stat-box">
+              <strong>Office hours</strong>
+              <span>Not verified</span>
+            </div>
+            <div class="stat-box">
+              <strong>Phone</strong>
+              <span>No verified public number</span>
+            </div>
+          </div>
+          <div class="alert alert-info" style="margin-top:1.5rem; margin-bottom:0;">
+            This demo stores messages only in this browser; it does not send them to an office. Local messages can be reviewed in the <a href="admin.html"><strong>Admin Dashboard</strong></a>.
+          </div>
+        </div>
+
+        <div class="card" style="padding: 1.75rem;">
+          <h2>Save a Local Message</h2>
+          <form id="contact-form" novalidate>
+            <div class="form-group">
+              <label for="sender-name">Full Name</label>
+              <input type="text" id="sender-name" class="form-control" required placeholder="Your name">
+            </div>
+            <div class="form-group">
+              <label for="sender-email">Email Address</label>
+              <input type="email" id="sender-email" class="form-control" required placeholder="you@example.com">
+            </div>
+            <div class="form-group">
+              <label for="subject">Subject</label>
+              <input type="text" id="subject" class="form-control" required placeholder="e.g., Pagoda visiting hours">
+            </div>
+            <div class="form-group">
+              <label for="message">Message</label>
+              <textarea id="message" class="form-control" required placeholder="Write your question or feedback..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold">Submit Inquiry</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const mode = await MeiktilaData.init();
+        if (mode.mode === 'local') MeiktilaUI.showLocalDataNotice();
+      } catch (error) {
+        MeiktilaUI.showDataError(error);
+        return;
+      }
+
+      const form = document.getElementById('contact-form');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const sender_name = document.getElementById('sender-name').value.trim();
+        const sender_email = document.getElementById('sender-email').value.trim();
+        const subject = document.getElementById('subject').value.trim();
+        const message = document.getElementById('message').value.trim();
+
+        if (!sender_name || !sender_email || !subject || !message) {
+          MeiktilaUI.showToast('Please complete all required fields.', 'error');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender_email)) {
+          MeiktilaUI.showToast('Please enter a valid email address.', 'error');
+          return;
+        }
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        try {
+          await MeiktilaData.addMessage({ sender_name, sender_email, subject, message });
+          form.reset();
+          MeiktilaUI.showToast(
+            MeiktilaData.isSupabaseEnabled()
+              ? 'Inquiry saved to the site database; it has not been emailed to an office.'
+              : 'Message saved in this browser only; it has not been sent to an office.',
+            'success'
+          );
+        } catch (error) {
+          MeiktilaUI.showToast(error.message || 'Unable to save your inquiry.', 'error');
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

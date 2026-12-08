@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attraction Details — Meiktila City Explorer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <a href="attractions.html" class="btn btn-outline-light btn-sm" style="margin-bottom: 0.9rem;">&larr; Back to Directory</a>
+        <h1 id="detail-title">Loading Landmark...</h1>
+        <p id="detail-subtitle"></p>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container" id="detail-container">
+        <div class="details-layout">
+          <div>
+            <img id="detail-main-image" class="details-hero-img" src="images/sn.jpg" alt="Attraction Image">
+
+            <div>
+              <span class="section-eyebrow" id="detail-category-badge">Landmark</span>
+              <h2>Overview</h2>
+              <p id="detail-full-description"></p>
+              <p class="location-help">Description reproduced from supplied information; independently confirm historical claims, location, and visitor access.</p>
+            </div>
+
+            <div class="history-callout">
+              <h3>Historical Context</h3>
+              <p id="detail-historical-info" style="margin-bottom:0;"></p>
+            </div>
+
+            <div>
+              <h3>Photo Gallery</h3>
+              <p class="section-subtitle">Select any photograph below to inspect it in full view.</p>
+              <div class="gallery-grid" id="detail-gallery"></div>
+            </div>
+          </div>
+
+          <aside class="map-panel">
+            <h3>Location &amp; Directions</h3>
+            <div class="card-meta" id="detail-address-row" style="margin-bottom:0.4rem;"></div>
+            <p class="location-help" id="detail-coords-label"></p>
+            <a id="detail-coordinate-source" class="location-help" target="_blank" rel="noopener noreferrer" hidden>OpenStreetMap source</a>
+
+            <div id="attraction-map" aria-label="Location map"></div>
+
+            <a id="google-directions-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="width:100%;">
+              Get Google Maps Directions
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="modal-backdrop" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="lightbox-caption">Gallery Preview</h3>
+        <button type="button" class="modal-close" id="lightbox-close" aria-label="Close lightbox">&times;</button>
+      </div>
+      <div class="modal-body">
+        <img id="lightbox-img" class="lightbox-img" src="" alt="Gallery full view">
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/details.js"></script>
+</body>
+</html>

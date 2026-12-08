@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Meiktila City Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+        <div>
+          <h1>Tourism Admin Dashboard</h1>
+          <p>Manage attractions, categories, nearby services, and visitor inquiries.</p>
+        </div>
+        <div id="admin-session-actions" style="display:none; gap:0.6rem; align-items:center;">
+          <span class="badge badge-gold" id="admin-user-badge">Admin</span>
+          <button type="button" class="btn btn-outline-light btn-sm" id="reset-demo-btn">Reset Demo Data</button>
+          <button type="button" class="btn btn-gold btn-sm" id="logout-btn">Log Out</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-sm">
+      <div class="container">
+        <!-- Auth Gate -->
+        <div id="admin-login-view" class="auth-card">
+          <h2>Administrator Sign In</h2>
+          <div id="login-error" class="alert alert-danger" style="display:none;"></div>
+          <form id="admin-login-form">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <input type="text" id="login-username" class="form-control" required autocomplete="admin">
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="password-field">
+                <input type="password" id="login-password" class="form-control" required autocomplete="current-password" minlength="10" placeholder="Enter password">
+                <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle><path class="eye-slash" d="m3 3 18 18"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="form-group" id="confirm-password-group" style="display:none;">
+              <label for="login-password-confirm">Confirm Password</label>
+              <div class="password-field">
+                <input type="password" id="login-password-confirm" class="form-control" autocomplete="new-password" minlength="10">
+                <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle><path class="eye-slash" d="m3 3 18 18"></path></svg>
+                </button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-teal" id="login-submit-btn" style="width:100%;">Sign In to Dashboard</button>
+            <p class="section-subtitle" id="login-mode-note" style="margin:0.75rem 0 0;"></p>
+          </form>
+        </div>
+
+        <!-- Protected Dashboard -->
+        <div id="admin-dashboard-view" style="display:none;">
+          <!-- KPI Metrics -->
+          <div class="grid grid-4" id="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-icon" id="kpi-icon-attractions"></span>
+              <div>
+                <div class="kpi-value" id="kpi-attractions">0</div>
+                <div class="kpi-label">Total Attractions</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-icon" id="kpi-icon-categories"></span>
+              <div>
+                <div class="kpi-value" id="kpi-categories">0</div>
+                <div class="kpi-label">Categories</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-icon" id="kpi-icon-nearby"></span>
+              <div>
+                <div class="kpi-value" id="kpi-nearby">0</div>
+                <div class="kpi-label">Nearby Places</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-icon" id="kpi-icon-messages"></span>
+              <div>
+                <div class="kpi-value" id="kpi-messages">0</div>
+                <div class="kpi-label">Visitor Inquiries</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Management Tabs -->
+          <div class="admin-toolbar">
+            <div class="pill-bar" id="admin-tabs" style="margin-bottom:0;">
+              <button type="button" class="pill-btn active" data-tab="attractions">Attractions</button>
+              <button type="button" class="pill-btn" data-tab="categories">Categories</button>
+              <button type="button" class="pill-btn" data-tab="nearby">Nearby Places</button>
+              <button type="button" class="pill-btn" data-tab="messages">Inquiries</button>
+            </div>
+            <div id="tab-primary-action"></div>
+          </div>
+
+          <div id="admin-tab-content"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CRUD Modal -->
+  <div class="modal-backdrop" id="crud-modal" role="dialog" aria-modal="true" aria-labelledby="crud-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 id="crud-modal-title">Manage Record</h3>
+        <button type="button" class="modal-close" id="crud-modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="crud-modal-form">
+        <div class="modal-body" id="crud-modal-body"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="crud-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

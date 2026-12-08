@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meiktila City Explorer — Tourism &amp; Location Finder</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Hero Banner -->
+    <section class="hero">
+      <img class="hero-bg" src="images/sn.jpg" alt="Aerial view of Meiktila Lake, the causeway, and Karaweik barge">
+      <div class="hero-overlay"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="badge badge-gold">Meiktila, Myanmar &bull; City map reference: 20.8814° N, 95.8619° E</span>
+          <h1 class="hero-title">Explore Meiktila by the Lake</h1>
+          <p class="hero-lead">
+            Find Meiktila landmarks, lake scenes, local photos, and map references. Historical details and unverified pins are clearly marked.
+          </p>
+          <div class="hero-actions">
+            <a href="attractions.html" class="btn btn-gold">Explore Attractions</a>
+            <a href="nearby.html" class="btn btn-outline-light">Nearby Hotels &amp; Dining</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <img src="images/view.jpg" alt="Aerial view of Meiktila Lake">
+          <div class="hero-visual-caption">
+            <strong>Meiktila Lake</strong>
+            <span>Mandalay Region, Myanmar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- City Introduction -->
+    <section class="section">
+      <div class="container split-grid">
+        <div>
+          <span class="section-eyebrow">Welcome to Meiktila</span>
+          <h2>A Lakeside Town in Mandalay Region</h2>
+          <p>
+            Meiktila is a town in Mandalay Region, Myanmar. This guide brings together local photographs and place listings; landmark histories, event dates, and some map pins still need confirmation from reliable local sources.
+          </p>
+          <p>
+            Use Meiktila City Explorer to browse local photographs, read source notes, and open map searches. Only locations with a cited map reference receive a precise pin.
+          </p>
+          <div class="stat-strip">
+            <div class="stat-box">
+              <strong id="home-stat-attractions">7</strong>
+              <span>Photo Listings</span>
+            </div>
+            <div class="stat-box">
+              <strong id="home-stat-categories">4</strong>
+              <span>Discovery Categories</span>
+            </div>
+            <div class="stat-box">
+              <strong id="home-stat-nearby">3</strong>
+              <span>Nearby Services</span>
+            </div>
+          </div>
+        </div>
+        <div class="media-frame">
+          <img src="images/view.jpg" alt="Aerial View of Meiktila Lake &amp; Peninsula">
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Attractions (Top 3) -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Must-Visit Highlights</span>
+            <h2>Featured Attractions</h2>
+            <p class="section-subtitle">Start with places selected from the supplied photo collection.</p>
+          </div>
+          <a href="attractions.html" class="btn btn-outline">View All Attractions</a>
+        </div>
+        <div class="grid grid-3" id="featured-grid"></div>
+      </div>
+    </section>
+
+    <!-- Category Shortcuts -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Browse by Interest</span>
+            <h2>Explore Categories</h2>
+            <p class="section-subtitle">Jump directly to lakes, pagodas, civic history, or seasonal cultural festivities.</p>
+          </div>
+        </div>
+        <div class="grid grid-4" id="category-shortcuts"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const mode = await MeiktilaData.init();
+        if (mode.mode === 'local') MeiktilaUI.showLocalDataNotice();
+      } catch (error) {
+        MeiktilaUI.showDataError(error);
+        return;
+      }
+
+      const stats = MeiktilaData.getStats();
+      document.getElementById('home-stat-attractions').textContent = stats.attractions;
+      document.getElementById('home-stat-categories').textContent = stats.categories;
+      document.getElementById('home-stat-nearby').textContent = stats.nearby;
+
+      const featuredGrid = document.getElementById('featured-grid');
+      const featured = MeiktilaData.getAttractions().filter((a) => a.is_featured).slice(0, 3);
+      featuredGrid.innerHTML = featured
+        .map(
+          (item) => `
+          <article class="card card-hover">
+            <div class="card-media">
+              <img src="${MeiktilaUI.escapeHtml(item.main_image)}" alt="${MeiktilaUI.escapeHtml(MeiktilaUI.localizedPlaceName(item))}">
+              <span class="badge card-badge-float">${MeiktilaUI.escapeHtml(item.category_name)}</span>
+              <span class="badge card-badge-featured">Featured</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${MeiktilaUI.escapeHtml(MeiktilaUI.localizedPlaceName(item))}</h3>
+              <p class="card-text">${MeiktilaUI.escapeHtml(MeiktilaUI.localizedPlaceText(item, 'short_description'))}</p>
+              <div class="card-meta">
+                ${MeiktilaUI.icon('bi-geo-alt')}
+                <span>${MeiktilaUI.escapeHtml(item.address)}</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <a href="attraction-details.html?id=${item.attraction_id}" class="btn btn-teal btn-sm">
+                View Details ${MeiktilaUI.icon('bi-arrow-right')}
+              </a>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      const catGrid = document.getElementById('category-shortcuts');
+      const categories = MeiktilaData.getCategories();
+      catGrid.innerHTML = categories
+        .map(
+          (cat) => `
+          <a href="attractions.html?category=${cat.category_id}" class="category-card">
+            <span class="category-icon">${MeiktilaUI.icon(cat.icon_class)}</span>
+            <h3>${MeiktilaUI.escapeHtml(cat.category_name)}</h3>
+            <p class="card-text" style="margin:0;">${MeiktilaUI.escapeHtml(cat.description)}</p>
+          </a>
+        `
+        )
+        .join('');
+
+      MeiktilaUI.bindAllImageFallbacks(document);
+    });
+  </script>
+</body>
+</html>
